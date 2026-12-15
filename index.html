@@ -6,14 +6,15 @@
   <title>Cloud Bucket Storage - Sistem Informasi</title>
   <style>
     :root {
-      --primary: #157355;
-      --primary-hover: #0f5a42;
-      --primary-soft: #e6f3ee;
-      --bg-page: #f5f7f8;
+      --primary: #3898ec;
+      --primary-hover: #217fd4;
+      --primary-soft: #e0f2fe;
+      --primary-border: #bae6fd;
+      --bg-page: #f0f8ff;
       --bg-card: #ffffff;
-      --border: #dfe5e8;
-      --text-main: #1f2937;
-      --text-muted: #6b7280;
+      --border: #d0e7f9;
+      --text-main: #0f2942;
+      --text-muted: #52718d;
       --danger: #dc2626;
       --danger-bg: #fef2f2;
     }
@@ -34,8 +35,8 @@
     }
 
     .topbar {
-      background: #ffffff;
-      border-bottom: 1px solid var(--border);
+      background: linear-gradient(90deg, #e0f2fe 0%, #f0f9ff 100%);
+      border-bottom: 1px solid var(--primary-border);
       padding: 10px 20px;
       display: flex;
       align-items: center;
@@ -44,14 +45,62 @@
       flex-wrap: wrap;
     }
 
+    .topbar-left {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
     .topbar-title {
       font-size: 14px;
-      font-weight: 600;
+      font-weight: 700;
       color: var(--text-main);
     }
 
     .topbar-meta {
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .user-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: #ffffff;
+      border: 1px solid var(--primary-border);
+      padding: 6px 12px;
+      border-radius: 999px;
+      box-shadow: 0 1px 2px rgba(15, 41, 66, 0.04);
+    }
+
+    .user-avatar {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #ffffff;
       font-size: 12px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .user-info {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.2;
+    }
+
+    .user-name {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .user-role {
+      font-size: 10.5px;
       color: var(--text-muted);
     }
 
@@ -71,7 +120,8 @@
     }
 
     .btn:hover {
-      background: #f9fafb;
+      background: #f0f9ff;
+      border-color: var(--primary-border);
     }
 
     .btn-primary {
@@ -81,19 +131,20 @@
       width: 100%;
       justify-content: center;
       padding: 10px 14px;
+      font-weight: 600;
     }
 
     .btn-primary:hover {
       background: var(--primary-hover);
     }
 
-    .btn-green {
+    .btn-blue {
       background: var(--primary);
       border-color: var(--primary);
       color: #ffffff;
     }
 
-    .btn-green:hover {
+    .btn-blue:hover {
       background: var(--primary-hover);
     }
 
@@ -110,13 +161,13 @@
     .app-shell {
       display: flex;
       flex: 1;
-      min-height: calc(100vh - 46px);
+      min-height: calc(100vh - 54px);
     }
 
     /* Sidebar */
     .sidebar {
-      width: 240px;
-      background: #ffffff;
+      width: 245px;
+      background: #f7fbff;
       border-right: 1px solid var(--border);
       display: flex;
       flex-direction: column;
@@ -128,6 +179,7 @@
     .sidebar-header {
       font-size: 15px;
       font-weight: 700;
+      color: var(--text-main);
       padding: 0 6px 12px;
     }
 
@@ -152,13 +204,14 @@
     }
 
     .bucket-item:hover {
-      background: #f3f6f5;
+      background: #e8f4fd;
     }
 
     .bucket-item.active {
       background: var(--primary-soft);
-      color: var(--primary);
+      color: #0369a1;
       font-weight: 600;
+      border: 1px solid var(--primary-border);
     }
 
     .bucket-count {
@@ -200,7 +253,7 @@
     }
 
     .crumb-link {
-      color: var(--primary);
+      color: #0284c7;
       font-weight: 600;
       cursor: pointer;
       text-decoration: none;
@@ -225,28 +278,30 @@
       font-size: 13px;
       width: 210px;
       outline: none;
+      color: var(--text-main);
     }
 
     .search-input:focus {
       border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(56, 152, 236, 0.15);
     }
 
     .dropzone {
-      border: 1.5px dashed #cbd5e1;
-      background: #fafbfc;
+      border: 1.5px dashed #7dd3fc;
+      background: #e0f2fe;
       border-radius: 8px;
       padding: 18px;
       text-align: center;
       font-size: 13px;
-      color: var(--text-muted);
+      color: #0369a1;
       transition: 0.15s ease;
     }
 
     .dropzone.dragover {
       border-color: var(--primary);
-      background: var(--primary-soft);
-      color: var(--primary);
-      font-weight: 500;
+      background: #bae6fd;
+      color: #0c4a6e;
+      font-weight: 600;
     }
 
     .panel {
@@ -285,11 +340,12 @@
 
     .card-item.folder-card {
       cursor: pointer;
+      background: #f8fcff;
     }
 
     .card-item.folder-card:hover {
       border-color: var(--primary);
-      background: #f9fcfa;
+      background: var(--primary-soft);
     }
 
     .item-head {
@@ -338,7 +394,7 @@
       position: fixed;
       bottom: 20px;
       right: 20px;
-      background: #111827;
+      background: #0c4a6e;
       color: #ffffff;
       padding: 10px 16px;
       border-radius: 6px;
@@ -372,8 +428,17 @@
 </head>
 <body>
   <header class="topbar">
-    <div class="topbar-title">Cloud Bucket Storage — Sistem Penyimpanan Dokumen Akademik</div>
-    <div class="topbar-meta">Format didukung: PDF, DOCX, XLSX, JPG</div>
+    <div class="topbar-left">
+      <div class="topbar-title">Cloud Bucket Storage — Sistem Penyimpanan Dokumen Akademik</div>
+      <div class="topbar-meta">Format didukung: PDF, DOCX, XLSX, JPG</div>
+    </div>
+    <div class="user-badge" title="Pengguna Aktif">
+      <div class="user-avatar">AA</div>
+      <div class="user-info">
+        <span class="user-name">Andi Adli Manna Ongi</span>
+        <span class="user-role">241011700299 • Administrator</span>
+      </div>
+    </div>
   </header>
 
   <div class="app-shell">
@@ -397,7 +462,7 @@
             placeholder="Cari nama file / folder..."
           />
           <button class="btn" id="btnNewFolder">Folder baru</button>
-          <button class="btn btn-green" id="btnUploadFile">Unggah file</button>
+          <button class="btn btn-blue" id="btnUploadFile">Unggah file</button>
           <input
             type="file"
             id="fileInput"
