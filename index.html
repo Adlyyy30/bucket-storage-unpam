@@ -1,0 +1,1010 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cloud Bucket Storage - Sistem Informasi</title>
+  <style>
+    :root {
+      --primary: #157355;
+      --primary-hover: #0f5a42;
+      --primary-soft: #e6f3ee;
+      --bg-page: #f5f7f8;
+      --bg-card: #ffffff;
+      --border: #dfe5e8;
+      --text-main: #1f2937;
+      --text-muted: #6b7280;
+      --danger: #dc2626;
+      --danger-bg: #fef2f2;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Segoe UI", Roboto, Arial, sans-serif;
+    }
+
+    body {
+      background: var(--bg-page);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .topbar {
+      background: #ffffff;
+      border-bottom: 1px solid var(--border);
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .topbar-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .topbar-meta {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: var(--text-main);
+      padding: 8px 14px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: 0.15s ease;
+    }
+
+    .btn:hover {
+      background: #f9fafb;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+      width: 100%;
+      justify-content: center;
+      padding: 10px 14px;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-green {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-green:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-danger {
+      border-color: #fecaca;
+      color: var(--danger);
+      background: #ffffff;
+    }
+
+    .btn-danger:hover {
+      background: var(--danger-bg);
+    }
+
+    .app-shell {
+      display: flex;
+      flex: 1;
+      min-height: calc(100vh - 46px);
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: 240px;
+      background: #ffffff;
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 16px 12px;
+      flex-shrink: 0;
+    }
+
+    .sidebar-header {
+      font-size: 15px;
+      font-weight: 700;
+      padding: 0 6px 12px;
+    }
+
+    .bucket-list {
+      margin-top: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      overflow-y: auto;
+      max-height: 65vh;
+    }
+
+    .bucket-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 13px;
+      color: var(--text-main);
+    }
+
+    .bucket-item:hover {
+      background: #f3f6f5;
+    }
+
+    .bucket-item.active {
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    .bucket-count {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .sidebar-footer {
+      border-top: 1px solid var(--border);
+      padding-top: 10px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    /* Main Content */
+    .main {
+      flex: 1;
+      padding: 20px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      overflow-x: hidden;
+    }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .breadcrumb {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 14px;
+      flex-wrap: wrap;
+    }
+
+    .crumb-link {
+      color: var(--primary);
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    .crumb-link:hover {
+      text-decoration: underline;
+    }
+
+    .toolbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .search-input {
+      border: 1px solid var(--border);
+      background: #ffffff;
+      border-radius: 6px;
+      padding: 8px 12px;
+      font-size: 13px;
+      width: 210px;
+      outline: none;
+    }
+
+    .search-input:focus {
+      border-color: var(--primary);
+    }
+
+    .dropzone {
+      border: 1.5px dashed #cbd5e1;
+      background: #fafbfc;
+      border-radius: 8px;
+      padding: 18px;
+      text-align: center;
+      font-size: 13px;
+      color: var(--text-muted);
+      transition: 0.15s ease;
+    }
+
+    .dropzone.dragover {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 500;
+    }
+
+    .panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px;
+    }
+
+    .panel-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .grid-items {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 12px;
+    }
+
+    .card-item {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      background: #ffffff;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .card-item.folder-card {
+      cursor: pointer;
+    }
+
+    .card-item.folder-card:hover {
+      border-color: var(--primary);
+      background: #f9fcfa;
+    }
+
+    .item-head {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .item-icon {
+      font-size: 20px;
+      line-height: 1.2;
+    }
+
+    .item-name {
+      font-size: 13px;
+      font-weight: 600;
+      word-break: break-word;
+    }
+
+    .item-meta {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .item-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 6px;
+    }
+
+    .btn-sm {
+      padding: 4px 8px;
+      font-size: 11.5px;
+      border-radius: 5px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 28px 16px;
+      color: var(--text-muted);
+      font-size: 13px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #111827;
+      color: #ffffff;
+      padding: 10px 16px;
+      border-radius: 6px;
+      font-size: 13px;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(8px);
+      transition: 0.2s ease;
+      z-index: 99;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 768px) {
+      .app-shell {
+        flex-direction: column;
+      }
+      .sidebar {
+        width: 100%;
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+      }
+      .search-input {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-title">Cloud Bucket Storage — Sistem Penyimpanan Dokumen Akademik</div>
+    <div class="topbar-meta">Format didukung: PDF, DOCX, XLSX, JPG</div>
+  </header>
+
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div>
+        <div class="sidebar-header">Bucket Storage</div>
+        <button class="btn btn-primary" id="btnCreateBucket">+ Buat bucket</button>
+        <div class="bucket-list" id="bucketList"></div>
+      </div>
+      <div class="sidebar-footer" id="storageSummary">Total terpakai: 0 B di 0 bucket</div>
+    </aside>
+
+    <main class="main">
+      <div class="toolbar">
+        <div class="breadcrumb" id="breadcrumb"></div>
+        <div class="toolbar-actions">
+          <input
+            type="text"
+            class="search-input"
+            id="searchInput"
+            placeholder="Cari nama file / folder..."
+          />
+          <button class="btn" id="btnNewFolder">Folder baru</button>
+          <button class="btn btn-green" id="btnUploadFile">Unggah file</button>
+          <input
+            type="file"
+            id="fileInput"
+            multiple
+            accept=".pdf,.docx,.xlsx,.jpg,.jpeg,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,image/jpeg"
+            hidden
+          />
+          <button class="btn btn-danger" id="btnDeleteBucket">Hapus bucket</button>
+        </div>
+      </div>
+
+      <div class="dropzone" id="dropzone">
+        Seret file ke sini untuk mengunggah ke <strong id="dropTargetLabel">bucket-akademik/</strong>
+      </div>
+
+      <section class="panel">
+        <div class="panel-title">
+          <span id="folderSectionLabel">Folder</span>
+          <span id="folderCountLabel">0 folder</span>
+        </div>
+        <div class="grid-items" id="folderGrid"></div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-title">
+          <span id="fileSectionLabel">File</span>
+          <span id="fileCountLabel">0 file</span>
+        </div>
+        <div class="grid-items" id="fileGrid"></div>
+      </section>
+    </main>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const STORAGE_KEY = "unpam_cloud_bucket_storage_v1";
+    const ALLOWED_EXT = ["pdf", "docx", "xlsx", "jpg", "jpeg"];
+
+    function createInitialData() {
+      const now = new Date().toLocaleDateString("id-ID");
+      return {
+        buckets: [
+          {
+            id: "bucket-akademik",
+            name: "bucket-akademik",
+            desc: "Penyimpanan data mahasiswa",
+            folders: ["Data Mahasiswa", "Data Nilai", "Kartu_Rencana_Studi", "Transkrip_Nilai"],
+            files: [
+              {
+                id: "f-ak-1",
+                name: "Data_Mahasiswa_2026.xlsx",
+                folder: "Data Mahasiswa",
+                size: 48200,
+                ext: "xlsx",
+                date: now,
+                content: "Rekapitulasi data mahasiswa aktif Program Studi Sistem Informasi."
+              },
+              {
+                id: "f-ak-2",
+                name: "KRS_Semester_Ganjil.pdf",
+                folder: "Kartu_Rencana_Studi",
+                size: 124500,
+                ext: "pdf",
+                date: now,
+                content: "Kartu Rencana Studi mahasiswa semester 5."
+              },
+              {
+                id: "f-ak-3",
+                name: "Transkrip_Sementara.docx",
+                folder: "Transkrip_Nilai",
+                size: 35600,
+                ext: "docx",
+                date: now,
+                content: "Transkrip nilai sementara mahasiswa."
+              }
+            ]
+          },
+          {
+            id: "bucket-dosen",
+            name: "bucket-dosen",
+            desc: "Penyimpanan data dosen",
+            folders: ["Data Dosen", "RPS", "Materi_Pengajaran"],
+            files: [
+              {
+                id: "f-ds-1",
+                name: "RPS_Cloud_Computing.pdf",
+                folder: "RPS",
+                size: 210400,
+                ext: "pdf",
+                date: now,
+                content: "Rencana Pembelajaran Semester mata kuliah Cloud Computing."
+              },
+              {
+                id: "f-ds-2",
+                name: "Daftar_Dosen_Tetap.xlsx",
+                folder: "Data Dosen",
+                size: 31200,
+                ext: "xlsx",
+                date: now,
+                content: "Data dosen pengampu mata kuliah."
+              },
+              {
+                id: "f-ds-3",
+                name: "Slide_Materi_Pertemuan_1.docx",
+                folder: "Materi_Pengajaran",
+                size: 94800,
+                ext: "docx",
+                date: now,
+                content: "Materi pengajaran pengantar komputasi awan."
+              }
+            ]
+          },
+          {
+            id: "bucket-materi",
+            name: "bucket-materi",
+            desc: "Penyimpanan materi perkuliahan",
+            folders: ["Modul_Praktikum", "Slide_Kuliah", "Referensi_Jurnal"],
+            files: [
+              {
+                id: "f-mt-1",
+                name: "Modul_Cloud_Storage.pdf",
+                folder: "Modul_Praktikum",
+                size: 185000,
+                ext: "pdf",
+                date: now,
+                content: "Modul praktikum penyimpanan objek dan bucket storage."
+              },
+              {
+                id: "f-mt-2",
+                name: "Arsitektur_Cloud.jpg",
+                folder: "Slide_Kuliah",
+                size: 76400,
+                ext: "jpg",
+                date: now,
+                content: "Diagram arsitektur komputasi awan."
+              },
+              {
+                id: "f-mt-3",
+                name: "Ringkasan_Jurnal_Cloud.docx",
+                folder: "Referensi_Jurnal",
+                size: 41000,
+                ext: "docx",
+                date: now,
+                content: "Catatan ringkasan jurnal ilmiah."
+              }
+            ]
+          },
+          {
+            id: "bucket-administrasi",
+            name: "bucket-administrasi",
+            desc: "Dokumen administrasi",
+            folders: ["Surat_Keputusan", "Berita_Acara", "Keuangan_Akademik"],
+            files: [
+              {
+                id: "f-ad-1",
+                name: "SK_Mengajar_Gasal_2026.pdf",
+                folder: "Surat_Keputusan",
+                size: 152000,
+                ext: "pdf",
+                date: now,
+                content: "Surat Keputusan penugasan semester gasal."
+              },
+              {
+                id: "f-ad-2",
+                name: "Rekap_Anggaran_Lab.xlsx",
+                folder: "Keuangan_Akademik",
+                size: 54300,
+                ext: "xlsx",
+                date: now,
+                content: "Rekapitulasi anggaran laboratorium komputer."
+              },
+              {
+                id: "f-ad-3",
+                name: "Berita_Acara_Ujian.docx",
+                folder: "Berita_Acara",
+                size: 29800,
+                ext: "docx",
+                date: now,
+                content: "Berita acara pelaksanaan ujian akhir semester."
+              }
+            ]
+          },
+          {
+            id: "bucket-arsip",
+            name: "bucket-arsip",
+            desc: "Penyimpanan arsip akademik",
+            folders: ["Arsip_Tahun_Lalu", "Dokumentasi_Kegiatan", "Laporan_Tahunan"],
+            files: [
+              {
+                id: "f-ar-1",
+                name: "Laporan_Tahunan_2025.pdf",
+                folder: "Laporan_Tahunan",
+                size: 310000,
+                ext: "pdf",
+                date: now,
+                content: "Laporan tahunan kegiatan akademik."
+              },
+              {
+                id: "f-ar-2",
+                name: "Dokumentasi_Seminar.jpg",
+                folder: "Dokumentasi_Kegiatan",
+                size: 112000,
+                ext: "jpg",
+                date: now,
+                content: "Foto dokumentasi kegiatan akademik."
+              },
+              {
+                id: "f-ar-3",
+                name: "Arsip_Nilai_2025.xlsx",
+                folder: "Arsip_Tahun_Lalu",
+                size: 67900,
+                ext: "xlsx",
+                date: now,
+                content: "Arsip nilai tahun akademik sebelumnya."
+              }
+            ]
+          }
+        ]
+      };
+    }
+
+    let state = loadState();
+    let activeBucketId = state.buckets[0]?.id || null;
+    let activeFolder = null;
+    let searchQuery = "";
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) {
+          const initial = createInitialData();
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(initial));
+          return initial;
+        }
+        return JSON.parse(raw);
+      } catch (e) {
+        return createInitialData();
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      setTimeout(() => el.classList.remove("show"), 2600);
+    }
+
+    function formatBytes(bytes) {
+      if (!bytes) return "0 B";
+      const units = ["B", "KB", "MB", "GB"];
+      const i = Math.floor(Math.log(bytes) / Math.log(1024));
+      return `${(bytes / Math.pow(1024, i)).toFixed(i === 0 ? 0 : 1)} ${units[i]}`;
+    }
+
+    function getActiveBucket() {
+      return state.buckets.find((b) => b.id === activeBucketId) || null;
+    }
+
+    function getExtension(filename) {
+      const parts = filename.split(".");
+      return parts.length > 1 ? parts.pop().toLowerCase() : "";
+    }
+
+    function fileIcon(ext) {
+      if (ext === "pdf") return "📄";
+      if (ext === "docx") return "📝";
+      if (ext === "xlsx") return "📊";
+      if (ext === "jpg" || ext === "jpeg") return "🖼️";
+      return "📁";
+    }
+
+    function render() {
+      const bucket = getActiveBucket();
+      if (!bucket && state.buckets.length > 0) {
+        activeBucketId = state.buckets[0].id;
+      }
+
+      renderSidebar();
+      renderBreadcrumb();
+      renderDropzoneLabel();
+      renderFolders();
+      renderFiles();
+      saveState();
+    }
+
+    function renderSidebar() {
+      const listEl = document.getElementById("bucketList");
+      listEl.innerHTML = "";
+
+      let totalBytes = 0;
+      state.buckets.forEach((b) => {
+        const bBytes = b.files.reduce((acc, f) => acc + (f.size || 0), 0);
+        totalBytes += bBytes;
+
+        const item = document.createElement("div");
+        item.className = `bucket-item ${b.id === activeBucketId ? "active" : ""}`;
+        item.innerHTML = `
+          <span>${b.name}</span>
+          <span class="bucket-count">${b.files.length}</span>
+        `;
+        item.onclick = () => {
+          activeBucketId = b.id;
+          activeFolder = null;
+          render();
+        };
+        listEl.appendChild(item);
+      });
+
+      document.getElementById("storageSummary").textContent =
+        `Total terpakai: ${formatBytes(totalBytes)} di ${state.buckets.length} bucket`;
+    }
+
+    function renderBreadcrumb() {
+      const el = document.getElementById("breadcrumb");
+      const bucket = getActiveBucket();
+      if (!bucket) {
+        el.innerHTML = `<span>Tidak ada bucket</span>`;
+        return;
+      }
+
+      let html = `<span class="crumb-link" id="crumbBucket">${bucket.name}</span>`;
+      if (activeFolder) {
+        html += ` <span>/</span> <strong>${activeFolder}</strong>`;
+      }
+      el.innerHTML = html;
+
+      document.getElementById("crumbBucket").onclick = () => {
+        activeFolder = null;
+        render();
+      };
+    }
+
+    function renderDropzoneLabel() {
+      const bucket = getActiveBucket();
+      const labelEl = document.getElementById("dropTargetLabel");
+      if (!bucket) {
+        labelEl.textContent = "-";
+        return;
+      }
+      labelEl.textContent = activeFolder
+        ? `${bucket.name}/${activeFolder}/`
+        : `${bucket.name}/`;
+    }
+
+    function renderFolders() {
+      const bucket = getActiveBucket();
+      const grid = document.getElementById("folderGrid");
+      const countEl = document.getElementById("folderCountLabel");
+      grid.innerHTML = "";
+
+      if (!bucket) {
+        countEl.textContent = "0 folder";
+        grid.innerHTML = `<div class="empty-state">Buat bucket terlebih dahulu.</div>`;
+        return;
+      }
+
+      const q = searchQuery.trim().toLowerCase();
+      const folders = activeFolder
+        ? []
+        : bucket.folders.filter((f) => !q || f.toLowerCase().includes(q));
+
+      countEl.textContent = `${folders.length} folder`;
+
+      if (folders.length === 0) {
+        grid.innerHTML = `<div class="empty-state">${
+          activeFolder ? "Sedang berada di dalam folder." : "Tidak ada folder yang cocok."
+        }</div>`;
+        return;
+      }
+
+      folders.forEach((folderName) => {
+        const card = document.createElement("div");
+        card.className = "card-item folder-card";
+        const fileCount = bucket.files.filter((f) => f.folder === folderName).length;
+        card.innerHTML = `
+          <div class="item-head">
+            <div class="item-icon">📂</div>
+            <div>
+              <div class="item-name">${folderName}</div>
+              <div class="item-meta">${fileCount} file</div>
+            </div>
+          </div>
+        `;
+        card.onclick = () => {
+          activeFolder = folderName;
+          render();
+        };
+        grid.appendChild(card);
+      });
+    }
+
+    function renderFiles() {
+      const bucket = getActiveBucket();
+      const grid = document.getElementById("fileGrid");
+      const countEl = document.getElementById("fileCountLabel");
+      grid.innerHTML = "";
+
+      if (!bucket) {
+        countEl.textContent = "0 file";
+        grid.innerHTML = `<div class="empty-state">Tidak ada file.</div>`;
+        return;
+      }
+
+      const q = searchQuery.trim().toLowerCase();
+      const files = bucket.files.filter((f) => {
+        const matchFolder = q ? true : activeFolder ? f.folder === activeFolder : true;
+        const matchQuery = !q || f.name.toLowerCase().includes(q);
+        return matchFolder && matchQuery;
+      });
+
+      countEl.textContent = `${files.length} file`;
+
+      if (files.length === 0) {
+        grid.innerHTML = `<div class="empty-state">Belum ada file. Unggah file PDF, DOCX, XLSX, atau JPG.</div>`;
+        return;
+      }
+
+      files.forEach((file) => {
+        const card = document.createElement("div");
+        card.className = "card-item";
+        card.innerHTML = `
+          <div class="item-head">
+            <div class="item-icon">${fileIcon(file.ext)}</div>
+            <div>
+              <div class="item-name">${file.name}</div>
+              <div class="item-meta">${file.folder || "Root"} • ${formatBytes(file.size)} • ${file.ext.toUpperCase()}</div>
+            </div>
+          </div>
+          <div class="item-actions">
+            <button class="btn btn-sm" onclick="previewFile('${file.id}')">Lihat</button>
+            <button class="btn btn-sm btn-danger" onclick="deleteFile('${file.id}')">Hapus</button>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function previewFile(fileId) {
+      const bucket = getActiveBucket();
+      if (!bucket) return;
+      const file = bucket.files.find((f) => f.id === fileId);
+      if (!file) return;
+
+      if (file.dataUrl && (file.ext === "jpg" || file.ext === "jpeg")) {
+        const win = window.open("", "_blank");
+        win.document.write(`<title>${file.name}</title><img src="${file.dataUrl}" style="max-width:100%"/>`);
+        return;
+      }
+
+      alert(
+        `Nama File : ${file.name}\nBucket    : ${bucket.name}\nFolder    : ${file.folder || "-"}\nFormat    : ${file.ext.toUpperCase()}\nUkuran    : ${formatBytes(file.size)}\nKeterangan: ${file.content || "Berkas terunggah di bucket storage."}`
+      );
+    }
+
+    function deleteFile(fileId) {
+      const bucket = getActiveBucket();
+      if (!bucket) return;
+      bucket.files = bucket.files.filter((f) => f.id !== fileId);
+      showToast("File dihapus.");
+      render();
+    }
+
+    function handleIncomingFiles(fileList) {
+      const bucket = getActiveBucket();
+      if (!bucket) {
+        showToast("Pilih atau buat bucket terlebih dahulu.");
+        return;
+      }
+
+      const targetFolder = activeFolder || bucket.folders[0] || "Umum";
+      if (!bucket.folders.includes(targetFolder)) {
+        bucket.folders.push(targetFolder);
+      }
+
+      let added = 0;
+      Array.from(fileList).forEach((f) => {
+        const ext = getExtension(f.name);
+        if (!ALLOWED_EXT.includes(ext)) {
+          showToast(`Format .${ext || "?"} ditolak. Gunakan PDF, DOCX, XLSX, atau JPG.`);
+          return;
+        }
+
+        const newFile = {
+          id: `file-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+          name: f.name,
+          folder: targetFolder,
+          size: f.size,
+          ext,
+          date: new Date().toLocaleDateString("id-ID"),
+          content: `Diunggah ke ${bucket.name}/${targetFolder}`
+        };
+
+        if (ext === "jpg" || ext === "jpeg") {
+          const reader = new FileReader();
+          reader.onload = () => {
+            newFile.dataUrl = reader.result;
+            saveState();
+          };
+          reader.readAsDataURL(f);
+        }
+
+        bucket.files.unshift(newFile);
+        added++;
+      });
+
+      if (added > 0) {
+        showToast(`${added} file berhasil diunggah ke ${targetFolder}.`);
+        render();
+      }
+    }
+
+    document.getElementById("btnCreateBucket").onclick = () => {
+      const rawName = prompt("Masukkan nama bucket baru (huruf kecil, angka, tanda hubung):");
+      if (!rawName) return;
+      const clean = rawName
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9-]/g, "-");
+      if (!clean) return;
+
+      if (state.buckets.some((b) => b.name === clean)) {
+        showToast("Nama bucket sudah ada.");
+        return;
+      }
+
+      const newBucket = {
+        id: clean,
+        name: clean,
+        desc: "Bucket tambahan",
+        folders: ["Umum"],
+        files: []
+      };
+      state.buckets.push(newBucket);
+      activeBucketId = newBucket.id;
+      activeFolder = null;
+      showToast(`Bucket "${clean}" dibuat.`);
+      render();
+    };
+
+    document.getElementById("btnNewFolder").onclick = () => {
+      const bucket = getActiveBucket();
+      if (!bucket) return;
+      const folderName = prompt(`Masukkan nama folder di ${bucket.name}:`);
+      if (!folderName) return;
+      const trimmed = folderName.trim();
+      if (!trimmed) return;
+
+      if (bucket.folders.includes(trimmed)) {
+        showToast("Folder sudah ada.");
+        return;
+      }
+
+      bucket.folders.push(trimmed);
+      showToast(`Folder "${trimmed}" ditambahkan.`);
+      render();
+    };
+
+    document.getElementById("btnUploadFile").onclick = () => {
+      document.getElementById("fileInput").click();
+    };
+
+    document.getElementById("fileInput").onchange = (e) => {
+      handleIncomingFiles(e.target.files);
+      e.target.value = "";
+    };
+
+    document.getElementById("btnDeleteBucket").onclick = () => {
+      const bucket = getActiveBucket();
+      if (!bucket) return;
+      const ok = confirm(`Hapus bucket "${bucket.name}" beserta seluruh isinya?`);
+      if (!ok) return;
+
+      state.buckets = state.buckets.filter((b) => b.id !== bucket.id);
+      activeBucketId = state.buckets[0]?.id || null;
+      activeFolder = null;
+      showToast(`Bucket "${bucket.name}" dihapus.`);
+      render();
+    };
+
+    document.getElementById("searchInput").oninput = (e) => {
+      searchQuery = e.target.value;
+      renderFolders();
+      renderFiles();
+    };
+
+    const dropzone = document.getElementById("dropzone");
+    dropzone.ondragover = (e) => {
+      e.preventDefault();
+      dropzone.classList.add("dragover");
+    };
+    dropzone.ondragleave = () => {
+      dropzone.classList.remove("dragover");
+    };
+    dropzone.ondrop = (e) => {
+      e.preventDefault();
+      dropzone.classList.remove("dragover");
+      if (e.dataTransfer?.files?.length) {
+        handleIncomingFiles(e.dataTransfer.files);
+      }
+    };
+
+    render();
+  </script>
+</body>
+</html>
