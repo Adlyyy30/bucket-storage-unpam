@@ -276,7 +276,7 @@
       border-radius: 6px;
       padding: 8px 12px;
       font-size: 13px;
-      width: 210px;
+      width: 230px;
       outline: none;
       color: var(--text-main);
     }
@@ -459,7 +459,7 @@
             type="text"
             class="search-input"
             id="searchInput"
-            placeholder="Cari nama file / folder..."
+            placeholder="Cari di semua bucket..."
           />
           <button class="btn" id="btnNewFolder">Folder baru</button>
           <button class="btn btn-blue" id="btnUploadFile">Unggah file</button>
@@ -783,6 +783,18 @@
     function renderBreadcrumb() {
       const el = document.getElementById("breadcrumb");
       const bucket = getActiveBucket();
+      const q = searchQuery.trim();
+
+      if (q) {
+        el.innerHTML = `<span class="crumb-link" id="crumbClearSearch">Semua Bucket</span> <span>/</span> <strong>Pencarian: "${q}"</strong>`;
+        document.getElementById("crumbClearSearch").onclick = () => {
+          searchQuery = "";
+          document.getElementById("searchInput").value = "";
+          render();
+        };
+        return;
+      }
+
       if (!bucket) {
         el.innerHTML = `<span>Tidak ada bucket</span>`;
         return;
@@ -818,40 +830,78 @@
       const countEl = document.getElementById("folderCountLabel");
       grid.innerHTML = "";
 
-      if (!bucket) {
-        countEl.textContent = "0 folder";
-        grid.innerHTML = `<div class="empty-state">Buat bucket terlebih dahulu.</div>`;
-        return;
-      }
-
       const q = searchQuery.trim().toLowerCase();
-      const folders = activeFolder
-        ? []
-        : bucket.folders.filter((f) => !q || f.toLowerCase().includes(q));
 
-      countEl.textContent = `${folders.length} folder`;
+      if (!q) {
+        if (!bucket) {
+          countEl.textContent = "0 folder";
+          grid.innerHTML = `<div class="empty-state">Buat bucket terlebih dahulu.</div>`;
+          return;
+        }
 
-      if (folders.length === 0) {
-        grid.innerHTML = `<div class="empty-state">${
-          activeFolder ? "Sedang berada di dalam folder." : "Tidak ada folder yang cocok."
-        }</div>`;
+        const folders = activeFolder ? [] : bucket.folders;
+        countEl.textContent = `${folders.length} folder`;
+
+        if (folders.length === 0) {
+          grid.innerHTML = `<div class="empty-state">${
+            activeFolder ? "Sedang berada di dalam folder." : "Tidak ada folder."
+          }</div>`;
+          return;
+        }
+
+        folders.forEach((folderName) => {
+          const card = document.createElement("div");
+          card.className = "card-item folder-card";
+          const fileCount = bucket.files.filter((f) => f.folder === folderName).length;
+          card.innerHTML = `
+            <div class="item-head">
+              <div class="item-icon">📂</div>
+              <div>
+                <div class="item-name">${folderName}</div>
+                <div class="item-meta">${fileCount} file</div>
+              </div>
+            </div>
+          `;
+          card.onclick = () => {
+            activeFolder = folderName;
+            render();
+          };
+          grid.appendChild(card);
+        });
         return;
       }
 
-      folders.forEach((folderName) => {
+      const matchedFolders = [];
+      state.buckets.forEach((b) => {
+        b.folders.forEach((folderName) => {
+          if (folderName.toLowerCase().includes(q)) {
+            const fileCount = b.files.filter((f) => f.folder === folderName).length;
+            matchedFolders.push({ bucket: b, folderName, fileCount });
+          }
+        });
+      });
+
+      countEl.textContent = `${matchedFolders.length} folder`;
+
+      if (matchedFolders.length === 0) {
+        grid.innerHTML = `<div class="empty-state">Tidak ada folder yang cocok di bucket mana pun.</div>`;
+        return;
+      }
+
+      matchedFolders.forEach(({ bucket: b, folderName, fileCount }) => {
         const card = document.createElement("div");
         card.className = "card-item folder-card";
-        const fileCount = bucket.files.filter((f) => f.folder === folderName).length;
         card.innerHTML = `
           <div class="item-head">
             <div class="item-icon">📂</div>
             <div>
               <div class="item-name">${folderName}</div>
-              <div class="item-meta">${fileCount} file</div>
+              <div class="item-meta">${b.name} • ${fileCount} file</div>
             </div>
           </div>
         `;
         card.onclick = () => {
+          activeBucketId = b.id;
           activeFolder = folderName;
           render();
         };
@@ -865,27 +915,63 @@
       const countEl = document.getElementById("fileCountLabel");
       grid.innerHTML = "";
 
-      if (!bucket) {
-        countEl.textContent = "0 file";
-        grid.innerHTML = `<div class="empty-state">Tidak ada file.</div>`;
+      const q = searchQuery.trim().toLowerCase();
+
+      if (!q) {
+        if (!bucket) {
+          countEl.textContent = "0 file";
+          grid.innerHTML = `<div class="empty-state">Tidak ada file.</div>`;
+          return;
+        }
+
+        const files = bucket.files.filter((f) =>
+          activeFolder ? f.folder === activeFolder : true
+        );
+        countEl.textContent = `${files.length} file`;
+
+        if (files.length === 0) {
+          grid.innerHTML = `<div class="empty-state">Belum ada file. Unggah file PDF, DOCX, XLSX, atau JPG.</div>`;
+          return;
+        }
+
+        files.forEach((file) => {
+          const card = document.createElement("div");
+          card.className = "card-item";
+          card.innerHTML = `
+            <div class="item-head">
+              <div class="item-icon">${fileIcon(file.ext)}</div>
+              <div>
+                <div class="item-name">${file.name}</div>
+                <div class="item-meta">${file.folder || "Root"} • ${formatBytes(file.size)} • ${file.ext.toUpperCase()}</div>
+              </div>
+            </div>
+            <div class="item-actions">
+              <button class="btn btn-sm" onclick="previewFile('${file.id}')">Lihat</button>
+              <button class="btn btn-sm btn-danger" onclick="deleteFile('${file.id}')">Hapus</button>
+            </div>
+          `;
+          grid.appendChild(card);
+        });
         return;
       }
 
-      const q = searchQuery.trim().toLowerCase();
-      const files = bucket.files.filter((f) => {
-        const matchFolder = q ? true : activeFolder ? f.folder === activeFolder : true;
-        const matchQuery = !q || f.name.toLowerCase().includes(q);
-        return matchFolder && matchQuery;
+      const matchedFiles = [];
+      state.buckets.forEach((b) => {
+        b.files.forEach((f) => {
+          if (f.name.toLowerCase().includes(q)) {
+            matchedFiles.push({ bucket: b, file: f });
+          }
+        });
       });
 
-      countEl.textContent = `${files.length} file`;
+      countEl.textContent = `${matchedFiles.length} file`;
 
-      if (files.length === 0) {
-        grid.innerHTML = `<div class="empty-state">Belum ada file. Unggah file PDF, DOCX, XLSX, atau JPG.</div>`;
+      if (matchedFiles.length === 0) {
+        grid.innerHTML = `<div class="empty-state">Tidak ada file yang cocok di bucket mana pun.</div>`;
         return;
       }
 
-      files.forEach((file) => {
+      matchedFiles.forEach(({ bucket: b, file }) => {
         const card = document.createElement("div");
         card.className = "card-item";
         card.innerHTML = `
@@ -893,20 +979,20 @@
             <div class="item-icon">${fileIcon(file.ext)}</div>
             <div>
               <div class="item-name">${file.name}</div>
-              <div class="item-meta">${file.folder || "Root"} • ${formatBytes(file.size)} • ${file.ext.toUpperCase()}</div>
+              <div class="item-meta">${b.name}/${file.folder || "Root"} • ${formatBytes(file.size)} • ${file.ext.toUpperCase()}</div>
             </div>
           </div>
           <div class="item-actions">
-            <button class="btn btn-sm" onclick="previewFile('${file.id}')">Lihat</button>
-            <button class="btn btn-sm btn-danger" onclick="deleteFile('${file.id}')">Hapus</button>
+            <button class="btn btn-sm" onclick="previewFile('${file.id}', '${b.id}')">Lihat</button>
+            <button class="btn btn-sm btn-danger" onclick="deleteFile('${file.id}', '${b.id}')">Hapus</button>
           </div>
         `;
         grid.appendChild(card);
       });
     }
 
-    function previewFile(fileId) {
-      const bucket = getActiveBucket();
+    function previewFile(fileId, bucketId = activeBucketId) {
+      const bucket = state.buckets.find((b) => b.id === bucketId) || getActiveBucket();
       if (!bucket) return;
       const file = bucket.files.find((f) => f.id === fileId);
       if (!file) return;
@@ -922,8 +1008,8 @@
       );
     }
 
-    function deleteFile(fileId) {
-      const bucket = getActiveBucket();
+    function deleteFile(fileId, bucketId = activeBucketId) {
+      const bucket = state.buckets.find((b) => b.id === bucketId) || getActiveBucket();
       if (!bucket) return;
       bucket.files = bucket.files.filter((f) => f.id !== fileId);
       showToast("File dihapus.");
@@ -1049,6 +1135,7 @@
 
     document.getElementById("searchInput").oninput = (e) => {
       searchQuery = e.target.value;
+      renderBreadcrumb();
       renderFolders();
       renderFiles();
     };
